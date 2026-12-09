@@ -368,14 +368,40 @@ function chips(){
   $('#gb').innerHTML=g;$('#gb').hidden=!g;$('#ram').innerHTML=r;$('#ram').hidden=!r;
   $('#brands').innerHTML=bs.length>1?['',...bs].map(b=>`<button class="chip" data-b="${esc(b)}" aria-pressed="${b===brand}">${b?esc(b):'Todas las marcas'}</button>`).join(''):'';
 }
+// ===== Buscador: busca en TODA la tienda, sin importar la categoría, y tolera errores ("la tafa" → Lattafa) =====
+const norm=t=>String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').replace(/([a-z])\1+/g,'$1').trim();
+const CATN=Object.fromEntries(CATS.map(([k,l])=>[k,l]));
+P.forEach(x=>{let a=x.n+' '+(x.b||'')+' '+(CATN[x.c]||'')+' '+(x.v?x.v.map(v=>v[0]).join(' '):'');
+  if(/play ?station 5|ps5/i.test(a))a+=' ps5 play';if(/play ?station 4/i.test(a))a+=' ps4 play';if(x.c==='cel')a+=' celu celular telefono';if(x.c==='per')a+=' perfume fragancia';if(x.c==='aud')a+=/tune|sense|endurance|soundgear|t280|clips|frames/i.test(x.n)?' auricular auris':' parlante';if(/auricular/i.test(x.n))a+=' auris';if(x.c==='car')a+=' cargador';if(x.c==='fun')a+=' funda vidrio templado';if(x.c==='lap')a+=' notebook laptop compu computadora';
+  x._s=' '+norm(a)+' ';x._c=x._s.replace(/ /g,'');x._t=[...new Set(x._s.trim().split(' '))]});
+function lev(a,b){if(Math.abs(a.length-b.length)>2)return 9;let d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return d[b.length]}
+const wOk=(x,w,f)=>x._s.includes(' '+w)||(f&&w.length>=4&&x._t.some(t=>t.length>=4&&lev(w,t.slice(0,Math.max(w.length,Math.min(t.length,w.length+1))))<=(w.length>=7?2:1)));
+function buscar(text){const ws=norm(text).split(' ').filter(Boolean);if(!ws.length)return{list:[],near:false};const qc=ws.join('');
+  let list=P.filter(x=>x._c.includes(qc)||ws.every(w=>wOk(x,w)));if(!list.length)list=P.filter(x=>ws.every(w=>wOk(x,w,1)));
+  if(list.length){const st=' '+ws.join(' ');list=[...list].sort((a,b)=>(b._s.startsWith(st)-a._s.startsWith(st)));return{list,near:false}}
+  const big=ws.filter(w=>w.length>=3);if(!big.length)return{list:[],near:false};
+  const sc=P.map(x=>[x,big.filter(w=>wOk(x,w,1)).length]).filter(a=>a[1]>0);const mx=Math.max(0,...sc.map(a=>a[1]));
+  return{list:sc.filter(a=>a[1]===mx).map(a=>a[0]),near:true}}
+let lastQ='';
 function grid(){
-  const words=q.toLowerCase().split(/\s+/).filter(Boolean);
-  $('#selname').textContent=cat==='ofe'?(words.length?'Resultados de búsqueda':'Ofertas del día'):CATS.find(c=>c[0]===cat)[1];
-  const all=cat==='ofe'&&words.length;
-  let list=P.filter(x=>(all||(cat==='ofe'?x.of||x.oferta:x.c===cat))&&(!brand||x.b===brand)&&(!gb||x.s===gb)&&(!ram||x.r===ram)&&words.every(w=>(x.n+' '+x.b).toLowerCase().includes(w)));
+  const words=q.trim();
+  let list,near=false;
+  if(words){
+    if(words!==lastQ){lastQ=words;brand='';gb='';ram='';
+      const r=buscar(words),cs=new Set(r.list.map(x=>x.c));
+      if(cs.size===1&&!cs.has(cat)){cat=[...cs][0];chips()}else chips()}
+    const r=buscar(words);near=r.near;
+    list=r.list.filter(x=>(!brand||x.b===brand)&&(!gb||x.s===gb)&&(!ram||x.r===ram));
+    const cs=new Set(r.list.map(x=>x.c));
+    $('#selname').textContent=cs.size===1?CATN[[...cs][0]]+': “'+words+'”':'Resultados para “'+words+'”';
+  }else{
+    if(lastQ){lastQ='';chips()}
+    $('#selname').textContent=cat==='ofe'?'Ofertas del día':CATS.find(c=>c[0]===cat)[1];
+    list=P.filter(x=>(cat==='ofe'?x.of||x.oferta:x.c===cat)&&(!brand||x.b===brand)&&(!gb||x.s===gb)&&(!ram||x.r===ram));
+  }
   if(sort)list=[...list].sort((a,b)=>sort==='asc'?a.p-b.p:b.p-a.p);
-  $('#info').textContent=list.length+(list.length===1?' producto':' productos');
-  $('#grid').innerHTML=list.length?list.slice(0,shown).map(x=>`<article class="card"><div class="pic">${x.t?`<span class="tag${x.t.startsWith('Usado')?' used':''}">${x.t}</span>`:''}${x.of||x.oferta?'<span class="tag" style="left:auto;right:10px">Oferta</span>':''}${x.u?`<span class="tag ult">${x.u===1?'¡Última unidad!':'Quedan '+x.u}</span>`:''}${x.g?`<div class="hd" role="img" aria-label="${esc(x.n)}" data-g="${x.g[0]}" data-k="${x.g[1]}" data-n="${esc(x.n)}" style="${thumbBg(x.g)}"></div>${x.g[1]>1?`<span class="nfot">${x.g[1]} fotos</span>`:''}`:x.i?`<div class="ph" role="img" aria-label="${esc(x.n)}" style="background-image:url(${PACKS[x.i[0]]});background-size:1000% ${x.i[3]*100}%;background-position:${x.i[1]*100/9}% ${x.i[3]>1?x.i[2]*100/(x.i[3]-1):0}%"></div>`:(ICON[x.c]||ICON.acc)}</div>${x.b?`<p class="d">${esc(x.b)}</p>`:''}<h3>${esc(x.n)}</h3>${x.v?`<select class="search var" data-id="${esc(x.id)}" aria-label="Elegí el modelo" style="width:100%;margin-top:6px">${x.v.map((v,k)=>`<option value="${k}">${esc(v[0])} · ${money(v[1])}</option>`).join('')}</select>`:''}<div class="row"><span class="price">${money(x.v?x.v[0][1]:x.p)}${x.o?`<span class="old">${money(x.o)}</span>`:''}<span class="ars">${ars(x.v?x.v[0][1]:x.p)}</span></span><button class="add" data-id="${esc(x.v?x.id+'::0':x.id)}">Agregar</button></div></article>`).join(''):`<p class="empty">${cat==='ofe'&&!words.length?'Las ofertas del día se publican cada mañana. Mientras tanto, mirá las categorías.':'No encontramos productos con esa búsqueda.'}</p>`;
+  $('#info').textContent=(near&&list.length?'No encontramos exactamente eso. Te mostramos lo más parecido: ':'')+list.length+(list.length===1?' producto':' productos');
+  $('#grid').innerHTML=list.length?list.slice(0,shown).map(x=>`<article class="card"><div class="pic">${x.t?`<span class="tag${x.t.startsWith('Usado')?' used':''}">${x.t}</span>`:''}${x.of||x.oferta?'<span class="tag" style="left:auto;right:10px">Oferta</span>':''}${x.u?`<span class="tag ult">${x.u===1?'¡Última unidad!':'Quedan '+x.u}</span>`:''}${x.g?`<div class="hd" role="img" aria-label="${esc(x.n)}" data-g="${x.g[0]}" data-k="${x.g[1]}" data-n="${esc(x.n)}" style="${thumbBg(x.g)}"></div>${x.g[1]>1?`<span class="nfot">${x.g[1]} fotos</span>`:''}`:x.i?`<div class="ph" role="img" aria-label="${esc(x.n)}" style="background-image:url(${PACKS[x.i[0]]});background-size:1000% ${x.i[3]*100}%;background-position:${x.i[1]*100/9}% ${x.i[3]>1?x.i[2]*100/(x.i[3]-1):0}%"></div>`:(ICON[x.c]||ICON.acc)}</div>${x.b?`<p class="d">${esc(x.b)}</p>`:''}<h3>${esc(x.n)}</h3>${x.v?`<select class="search var" data-id="${esc(x.id)}" aria-label="Elegí el modelo" style="width:100%;margin-top:6px">${x.v.map((v,k)=>`<option value="${k}">${esc(v[0])} · ${money(v[1])}</option>`).join('')}</select>`:''}<div class="row"><span class="price">${money(x.v?x.v[0][1]:x.p)}${x.o?`<span class="old">${money(x.o)}</span>`:''}<span class="ars">${ars(x.v?x.v[0][1]:x.p)}</span></span><button class="add" data-id="${esc(x.v?x.id+'::0':x.id)}">Agregar</button></div></article>`).join(''):`<p class="empty">${cat==='ofe'&&!words?'Las ofertas del día se publican cada mañana. Mientras tanto, mirá las categorías.':'No encontramos productos con esa búsqueda.'}</p>`;
   $('#more').style.display=list.length>shown?'':'none';
 }
 function msg(){
@@ -459,7 +485,7 @@ function drawCart(){
   drawRecs();
 }
 function open(v){$('#drawer').classList.toggle('open',v);$('#shade').classList.toggle('open',v);$('#drawer').setAttribute('aria-hidden',!v)}
-$('#chips').addEventListener('click',e=>{const b=e.target.closest('.cat');if(!b)return;cat=b.dataset.c;brand='';gb='';ram='';shown=PAGE;chips();grid();$('#selbar').scrollIntoView({block:'start'})});
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('.cat');if(!b)return;cat=b.dataset.c;q='';lastQ='';$('#q').value=$('#q0').value='';brand='';gb='';ram='';shown=PAGE;chips();grid();$('#selbar').scrollIntoView({block:'start'})});
 $('#brands').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;brand=b.dataset.b;gb='';ram='';shown=PAGE;chips();grid()});
 $('#gb').addEventListener('change',e=>{gb=e.target.value;shown=PAGE;grid()});
 $('#ram').addEventListener('change',e=>{ram=e.target.value;shown=PAGE;grid()});
