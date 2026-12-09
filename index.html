@@ -153,10 +153,10 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
 .rc{min-width:0;border:1px solid var(--line);border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:3px;background:#fff;position:relative}
 .rc .rp{width:100%;aspect-ratio:4/3;display:grid;place-items:center;overflow:hidden;background:#fff;border-radius:10px}
 .rc .rp .ph{height:92%;mix-blend-mode:multiply}.rc .rp svg{width:55%;height:55%}
-.rc .rn{font-size:13px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.5em;color:var(--ink)}
+.rc .rn{font-size:13px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.5em;color:#1a1a1a;font-weight:500}
 .rc .rw{font-size:11px;color:var(--acc);font-weight:700;line-height:1.2}
-.rc .rpr{font-weight:700;font-size:14px}.rc .rpr s{display:block;font-weight:400;color:var(--mute);font-size:11px}
-.rc .radd{margin-top:auto;min-height:36px;border-radius:999px;border:0;background:var(--ink);color:#fff;font-weight:700;font-size:13px;cursor:pointer}
+.rc .rpr{font-weight:800;font-size:15px;color:#111}.rc .rpr s{display:block;font-weight:400;color:var(--mute);font-size:11px}
+.rc .radd{margin-top:auto;min-height:36px;border-radius:999px;border:0;background:#111;color:#fff;font-weight:700;font-size:13px;cursor:pointer}
 .recs.of h3 .pill{background:var(--acc);color:#fff;border-radius:999px;padding:2px 8px;font-size:11px;vertical-align:middle;margin-left:6px}
 @media(max-width:760px){html{scroll-padding-top:124px}.filt #q{width:100%}.filt select{flex:1 1 40%;padding:0 10px;font-size:15px}.hero .wrap,.contact .wrap{grid-template-columns:minmax(0,1fr)}.nav nav{order:3;width:100%;margin:0}.cartbtn{margin-left:auto}}
 @media(max-width:420px){.btn.ghost{margin:8px 0 0}}
@@ -445,7 +445,7 @@ function drawRecs(){
   const og=new Set(),ofe=P.filter(x=>{const g=x.n.split(/\s+-\s*|\s*-\s+/)[0];if(!(x.of||x.oferta)||seen.has(x.id)||og.has(g))return false;og.add(g);return true}).slice(0,3).map(x=>({id:x.v?x.id+'::0':x.id,x,k:x.v?0:-1}));
   const n=Object.keys(cart).length;
   $('#recs').innerHTML=(top.length?`<section class="recs"><h3>¿Le sumás algo?</h3><p>Va justo con lo que llevás.</p><div class="rrow">${top.map(o=>recCard(o)).join('')}</div></section>`:'')
-    +(ofe.length?`<section class="recs of"><h3>${n?'Ofertas de hoy':'Mirá las ofertas del día'}<span class="pill">Hoy</span></h3><div class="rrow">${ofe.map(o=>recCard(o,1)).join('')}</div></section>`:'');
+    +(0&&ofe.length?`<section class="recs of"><h3>${n?'Ofertas de hoy':'Mirá las ofertas del día'}<span class="pill">Hoy</span></h3><div class="rrow">${ofe.map(o=>recCard(o,1)).join('')}</div></section>`:'');
 }
 function drawCart(){
   let tot=0,cnt=0;
