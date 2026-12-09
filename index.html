@@ -147,6 +147,17 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
 .rm{background:none;border:0;color:var(--mute);text-decoration:underline;font-size:14px;min-height:36px}
 .df{padding:16px 20px;border-top:1px solid var(--line);display:grid;gap:12px}
 .tot{display:flex;justify-content:space-between;font-size:20px;font-weight:700}
+.recs{padding:14px 0 4px;border-bottom:1px solid var(--line)}
+.recs h3{margin:0 0 8px;font-size:16px}.recs>p{margin:-6px 0 8px;color:var(--mute);font-size:13px}
+.rrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0 0 12px}
+.rc{min-width:0;border:1px solid var(--line);border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:3px;background:#fff;position:relative}
+.rc .rp{width:100%;aspect-ratio:4/3;display:grid;place-items:center;overflow:hidden;background:#fff;border-radius:10px}
+.rc .rp .ph{height:92%;mix-blend-mode:multiply}.rc .rp svg{width:55%;height:55%}
+.rc .rn{font-size:13px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.5em;color:var(--ink)}
+.rc .rw{font-size:11px;color:var(--acc);font-weight:700;line-height:1.2}
+.rc .rpr{font-weight:700;font-size:14px}.rc .rpr s{display:block;font-weight:400;color:var(--mute);font-size:11px}
+.rc .radd{margin-top:auto;min-height:36px;border-radius:999px;border:0;background:var(--ink);color:#fff;font-weight:700;font-size:13px;cursor:pointer}
+.recs.of h3 .pill{background:var(--acc);color:#fff;border-radius:999px;padding:2px 8px;font-size:11px;vertical-align:middle;margin-left:6px}
 @media(max-width:760px){html{scroll-padding-top:124px}.filt #q{width:100%}.filt select{flex:1 1 40%;padding:0 10px;font-size:15px}.hero .wrap,.contact .wrap{grid-template-columns:minmax(0,1fr)}.nav nav{order:3;width:100%;margin:0}.cartbtn{margin-left:auto}}
 @media(max-width:420px){.btn.ghost{margin:8px 0 0}}
 .pic .hd{position:absolute;top:4%;left:50%;transform:translateX(-50%);height:92%;aspect-ratio:1;background-repeat:no-repeat;mix-blend-mode:multiply;cursor:zoom-in}
@@ -272,7 +283,7 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
 <div class="shade" id="shade"></div>
 <aside class="drawer" id="drawer" aria-label="Carrito" aria-hidden="true">
   <div class="dh"><h2>Tu carrito</h2><button class="x" id="closeCart" aria-label="Cerrar">×</button></div>
-  <div class="items"><div id="items"></div>
+  <div class="items"><div id="items"></div><div id="recs"></div>
     <form class="ship" id="ship" hidden onsubmit="return false">
       <h3>¿Cómo lo recibís?</h3>
       <div class="opts" role="radiogroup" aria-label="Forma de entrega">
@@ -379,6 +390,63 @@ function shipData(){const f=$('#ship'),o={};new FormData(f).forEach((v,k)=>{o[k]
 function shipMode(){const f=$('#ship'),m=f.ent.value;f.querySelectorAll('[data-dom]').forEach(e=>{e.hidden=e.tagName==='INPUT'?false:m!=='dom';if(e.tagName==='INPUT')e.required=m==='dom'});
   f.querySelectorAll('[data-and]').forEach(e=>{if(e.tagName==='INPUT')e.required=m!=='per';else e.hidden=m==='per'});
   f.querySelector('[data-per]').hidden=m!=='per';f.querySelectorAll('.two').forEach(t=>t.classList.toggle('one',[...t.children].filter(c=>!c.hidden).length<2))}
+// ===== Recomendaciones del carrito: cosas que combinan con lo que lleva, a su nivel de precio =====
+const PID={};P.forEach(x=>{if(x.v)x.v.forEach((v,k)=>{PID[x.id+'::'+k]=[x,k]});else PID[x.id]=[x,-1]});
+const fnd=(re,c)=>P.find(x=>(!c||x.c===c)&&!x.v&&re.test(x.n));
+const ipModel=n=>{const m=/^iPhone\s+(\d+|Air|Duo)(?:\s+(Pro Max|Pro|Plus|Air|Mini|e)\b)?/i.exec(n);return m?('iPhone '+m[1]+(m[2]?' '+m[2]:'')).replace(/\b(pro|max|plus|air|mini)\b/gi,w=>w[0].toUpperCase()+w.slice(1).toLowerCase()):''};
+const CASEPREF=[/^Funda de silicona$/,/^Funda transparente magnética$/,/^Funda con brillo$/,/^Funda transparente$/,/^Funda reforzada R2$/,/^Funda transparente de silicona$/,/^Funda New Style$/,/^Funda 2025$/];
+function casesFor(model){const out=[],m=model.toLowerCase();
+  CASEPREF.forEach(re=>{const x=P.find(p=>p.c==='fun'&&p.v&&re.test(p.n));if(!x)return;
+    const k=x.v.findIndex(v=>v[0].split('/').map(t=>t.trim()).map(t=>(/^iphone/i.test(t)?t:'iPhone '+t).toLowerCase()).includes(m));
+    if(k>=0)out.push({id:x.id+'::'+k,x,k})});return out}
+const AUD={low:[/^JBL T280tws/],mid:[/^Jbl Tune Flex 2/,/^JBL Tune 770NC/],high:[/^Jbl Sense Pro/,/^Jbl Tune 780NC/]};
+const tier=p=>p>=800?'high':p>=300?'mid':'low';
+function recsFor(x,p){ // x: producto del carrito, p: precio final
+  const r=[],add=(re,c)=>{const y=re&&fnd(re,c);if(y)r.push({id:y.id,x:y,k:-1})},n=x.n,c=x.c,b=x.b||'';let why='';
+  const auds=t=>AUD[t].forEach(re=>add(re,'aud'));
+  if(c==='cel'){
+    if(/^iPhone/i.test(b)||/^iPhone/i.test(n)){
+      const mod=ipModel(n),num=parseInt((/\d+/.exec(mod)||[99])[0]),top=num>=16||/Air|Duo/i.test(mod)||p>=800;why='Para tu '+(mod||'iPhone');
+      const cs=casesFor(mod);if(cs.length)r.push(cs[0]);else add(/^Case Transparente Mag/);
+      add(top?/^Vidrio Iphone Ceramico Transparente/:/^Vidrio Iphone 9H/);add(/^Cabezal Iphone Recto Original 20W/);
+    }else{why='Para tu '+n.split(/\s+-\s*|\s*-\s+/)[0].replace(/\s*\(.*$/,'').trim();
+      if(b==='Samsung'){add(/^Case Samsung Magnetic - New Case/);add(/^Vidrio Samsung Ceramico Anticurioso/);add(/^Cabezal Samsung 25W Curvo/)}
+      else if(/Redmi|Poco|Xiaomi/.test(b)){add(/^Case Xiaomi Magnetic/);add(/^Vidrio Transparente/);}
+      else{add(/^Vidrio Transparente/)}
+      auds('low');}
+  }else if(c==='tab'){
+    if(/^iPad/i.test(n)){why='Para tu iPad';add(/iPad Air|Pro/i.test(n)?/^Apple Pencil Pro/:/iPad Mini/i.test(n)?/^Apple Pencil 2da/:/^Apple Pencil \(USB-C\)/,'acc');add(/^Cabezal Iphone Recto Original 20W/)}
+    else{why='Para tu tablet';if(/9[.,]7/.test(n))add(/^Funda Para Tablet 9/);auds('low')}
+  }else if(c==='lap'){
+    if(/MacBook/i.test(n)){why='Para tu MacBook';add(/^Magic Mouse 2 - MLA02/,'acc');}
+    else if(/nitro|rtx|tuf|victus|legion|loq|gamer|gaming|\bMSI\b/i.test(n+' '+b)){why='Para jugar';add(/Redragon Diomedes/,'gam');}
+    else{why='Para tu notebook';auds('low')}
+  }else if(c==='rel'){const mm=/(\d{2})\s*mm/i.exec(n);why='Para tu reloj';
+    if(/Apple Watch/i.test(n)&&mm){const y=P.find(q=>q.c==='fun'&&q.v&&/^Protector para reloj/.test(q.n));const k=y?y.v.findIndex(v=>v[0].startsWith(mm[1])):-1;if(k>=0)r.push({id:y.id+'::'+k,x:y,k})}
+  }else if(c==='gam'&&b==='Consolas'){
+    if(/play ?station 5/i.test(n)&&!/portal|port[aá]til/i.test(n)){why='Para tu PS5';add(/DualSense para PS5 - Negro/,'gam');add(/Redragon VIBECORE/,'gam')}
+    else if(/play ?station 4/i.test(n)){why='Para tu PS4';add(/Redragon VIBECORE/,'gam')}
+    else if(/xbox/i.test(n)){why='Para tu Xbox';add(/Gamesir XBOX - G7 PRO TRI/,'gam');}
+    else if(/switch/i.test(n)){why='Para tu Switch';if(!/switch 2/i.test(n))add(/JOY-CON/,'gam');add(/Redragon VIBECORE/,'gam')}
+    else{why='Para jugar';add(/Redragon VIBECORE/,'gam')}
+  }
+  return r.map(o=>({...o,why}));
+}
+function recCard(o,ofe){const x=o.x,v=o.k>=0?x.v[o.k]:null,pr=v?v[1]:x.p,nm=v?x.n+' · '+v[0]:x.n;
+  return `<div class="rc"><span class="rp">${x.g||x.i?sprite(x,esc(nm)):(ICON[x.c]||ICON.acc)}</span>${o.why?`<span class="rw">${esc(o.why)}</span>`:''}<span class="rn" title="${esc(nm)}">${esc(nm)}</span><span class="rpr">${money(pr)}${ofe&&x.o?`<s>${money(x.o)}</s>`:''}</span><button class="radd" data-ra="${esc(o.id)}">Agregar</button></div>`}
+function drawRecs(){
+  const inCart=new Set(Object.keys(cart).map(id=>(PID[id]||[{}])[0].id).filter(Boolean));
+  const lines=Object.entries(cart).map(([id,q])=>PID[id]?{x:PID[id][0],p:(ITEMS[id]||{}).p||0}:null).filter(Boolean).sort((a,b)=>b.p-a.p);
+  if(cart[XMAS.id])lines.push({x:{n:'Sony PlayStation 5',c:'gam',b:'Consolas'},p:1100});
+  const seen=new Set(inCart),recs=[];
+  lines.forEach(l=>recsFor(l.x,l.p).forEach(o=>{if(!seen.has(o.x.id)){seen.add(o.x.id);recs.push(o)}}));
+  // repartir: primero lo más importante de cada producto del carrito, máximo 8
+  const top=recs.slice(0,3);
+  const og=new Set(),ofe=P.filter(x=>{const g=x.n.split(/\s+-\s*|\s*-\s+/)[0];if(!(x.of||x.oferta)||seen.has(x.id)||og.has(g))return false;og.add(g);return true}).slice(0,3).map(x=>({id:x.v?x.id+'::0':x.id,x,k:x.v?0:-1}));
+  const n=Object.keys(cart).length;
+  $('#recs').innerHTML=(top.length?`<section class="recs"><h3>¿Le sumás algo?</h3><p>Va justo con lo que llevás.</p><div class="rrow">${top.map(o=>recCard(o)).join('')}</div></section>`:'')
+    +(ofe.length?`<section class="recs of"><h3>${n?'Ofertas de hoy':'Mirá las ofertas del día'}<span class="pill">Hoy</span></h3><div class="rrow">${ofe.map(o=>recCard(o,1)).join('')}</div></section>`:'');
+}
 function drawCart(){
   let tot=0,cnt=0;
   const rows=Object.entries(cart).map(([id,n])=>{const x=ITEMS[id];if(!x)return'';tot+=x.p*n;cnt+=n;
@@ -388,6 +456,7 @@ function drawCart(){
   $('#ship').hidden=!cnt;
   $('#order').href=cnt?'https://wa.me/'+WA+'?text='+encodeURIComponent(msg()):'#productos';
   $('#order').textContent=cnt?'Pedir por WhatsApp':'Ver productos';
+  drawRecs();
 }
 function open(v){$('#drawer').classList.toggle('open',v);$('#shade').classList.toggle('open',v);$('#drawer').setAttribute('aria-hidden',!v)}
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('.cat');if(!b)return;cat=b.dataset.c;brand='';gb='';ram='';shown=PAGE;chips();grid();$('#selbar').scrollIntoView({block:'start'})});
@@ -403,6 +472,7 @@ $('#grid').addEventListener('change',e=>{const s=e.target.closest('.var');if(!s)
 $('#grid').addEventListener('click',e=>{const b=e.target.closest('.add');if(!b)return;cart[b.dataset.id]=(cart[b.dataset.id]||0)+1;save();drawCart();b.textContent='Agregado ✓';setTimeout(()=>{b.textContent='Agregar'},1200)});
 $('#items').addEventListener('click',e=>{const t=e.target,id=t.dataset.a||t.dataset.m||t.dataset.r;if(!id)return;
   if(t.dataset.a)cart[id]++;if(t.dataset.m)cart[id]--;if(t.dataset.r||cart[id]<1)delete cart[id];save();drawCart()});
+$('#recs').addEventListener('click',e=>{const b=e.target.closest('.radd');if(!b)return;const id=b.dataset.ra;if(!ITEMS[id])return;cart[id]=(cart[id]||0)+1;save();const sc=$('.items').scrollTop;drawCart();$('.items').scrollTop=sc});
 $('#openCart').addEventListener('click',()=>open(true));
 $('#closeCart').addEventListener('click',()=>open(false));
 $('#shade').addEventListener('click',()=>open(false));
