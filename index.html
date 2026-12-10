@@ -165,15 +165,17 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
 .pic .nfot{position:absolute;right:10px;bottom:8px;font-size:11px;font-weight:700;background:rgba(0,0,0,.62);color:#fff;border-radius:999px;padding:3px 8px;pointer-events:none}
 .gal{position:fixed;inset:0;z-index:60;background:rgba(10,10,10,.86);display:none;align-items:center;justify-content:center;padding:16px}
 .gal.on{display:flex}
-.gal .box{background:#fff;border-radius:20px;max-width:720px;width:100%;padding:14px 14px 12px;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.4)}
-.gal .big{width:100%;aspect-ratio:1;display:block;border-radius:12px;background-color:#fff;background-repeat:no-repeat;touch-action:pan-y}
+.gal .box{background:#fff;border-radius:20px;max-width:720px;width:100%;max-height:96vh;overflow-y:auto;padding:14px 14px 12px;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.gal .big{width:min(100%,calc(96vh - 310px));margin:0 auto;aspect-ratio:1;display:block;border-radius:12px;background-color:#fff;background-repeat:no-repeat;touch-action:pan-y}
 .gal .tit{font-weight:700;font-size:15px;margin:2px 44px 8px 4px;line-height:1.25}
 .gal .x{position:absolute;top:8px;right:8px;width:38px;height:38px;border-radius:50%;border:0;background:#f1f1f1;font-size:22px;cursor:pointer}
-.gal .nav{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.92);box-shadow:0 2px 10px rgba(0,0,0,.18);font-size:24px;cursor:pointer}
+.gal .nav{position:absolute;top:50%;transform:translateY(-50%);width:42px;min-width:0;max-width:42px;padding:0;display:grid;place-items:center;line-height:1;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.92);box-shadow:0 2px 10px rgba(0,0,0,.18);font-size:24px;cursor:pointer}
 .gal .prev{left:18px}.gal .next{right:18px}
 .gal .ths{display:flex;gap:8px;justify-content:center;margin-top:10px}
 .gal .ths span{width:72px;height:72px;border-radius:10px;border:2px solid #eee;cursor:pointer;background-color:#fff;background-repeat:no-repeat}
 .gal .ths span.on{border-color:var(--acc)}
+.gal .gd{margin:12px 4px 2px;font-size:14px;line-height:1.5;color:#333;border-top:1px solid #eee;padding-top:10px}.gal .gd:empty{display:none}
+@media(max-width:600px){.gal{padding:10px}.gal .ths span{width:54px;height:54px}.gal .ths{margin-top:8px}.gal .gd{font-size:13.5px;margin-top:10px}}
 </style>
 </head>
 <body>
@@ -402,7 +404,7 @@ function grid(){
   }
   if(sort)list=[...list].sort((a,b)=>sort==='asc'?a.p-b.p:b.p-a.p);
   $('#info').textContent=(near&&list.length?'No encontramos exactamente eso. Te mostramos lo más parecido: ':'')+list.length+(list.length===1?' producto':' productos');
-  $('#grid').innerHTML=list.length?list.slice(0,shown).map(x=>`<article class="card"><div class="pic">${x.t?`<span class="tag${x.t.startsWith('Usado')?' used':''}">${x.t}</span>`:''}${x.of||x.oferta?'<span class="tag" style="left:auto;right:10px">Oferta</span>':''}${x.u?`<span class="tag ult">${x.u===1?'¡Última unidad!':'Quedan '+x.u}</span>`:''}${x.g?`<div class="hd" role="img" aria-label="${esc(x.n)}" data-g="${x.g[0]}" data-k="${x.g[1]}" data-n="${esc(x.n)}" style="${thumbBg(x.g)}"></div>${x.g[1]>1?`<span class="nfot">${x.g[1]} fotos</span>`:''}`:x.i?`<div class="ph" role="img" aria-label="${esc(x.n)}" style="background-image:url(${PACKS[x.i[0]]});background-size:1000% ${x.i[3]*100}%;background-position:${x.i[1]*100/9}% ${x.i[3]>1?x.i[2]*100/(x.i[3]-1):0}%"></div>`:(ICON[x.c]||ICON.acc)}</div>${x.b?`<p class="d">${esc(x.b)}</p>`:''}<h3>${esc(x.n)}</h3>${x.d?`<details class="det"><summary>Ver detalles</summary><p>${esc(x.d)}</p></details>`:''}${x.v?`<select class="search var" data-id="${esc(x.id)}" aria-label="Elegí el modelo" style="width:100%;margin-top:6px">${x.v.map((v,k)=>`<option value="${k}">${esc(v[0])} · ${money(v[1])}</option>`).join('')}</select>`:''}<div class="row"><span class="price">${money(x.v?x.v[0][1]:x.p)}${x.o?`<span class="old">${money(x.o)}</span>`:''}<span class="ars">${ars(x.v?x.v[0][1]:x.p)}</span></span><button class="add" data-id="${esc(x.v?x.id+'::0':x.id)}">Agregar</button></div></article>`).join(''):`<p class="empty">${cat==='ofe'&&!words?'Las ofertas del día se publican cada mañana. Mientras tanto, mirá las categorías.':'No encontramos productos con esa búsqueda.'}</p>`;
+  $('#grid').innerHTML=list.length?list.slice(0,shown).map(x=>`<article class="card"><div class="pic">${x.t?`<span class="tag${x.t.startsWith('Usado')?' used':''}">${x.t}</span>`:''}${x.of||x.oferta?'<span class="tag" style="left:auto;right:10px">Oferta</span>':''}${x.u?`<span class="tag ult">${x.u===1?'¡Última unidad!':'Quedan '+x.u}</span>`:''}${x.g?`<div class="hd" role="img" aria-label="${esc(x.n)}" data-g="${x.g[0]}" data-k="${x.g[1]}" data-n="${esc(x.n)}" data-d="${esc(x.d||'')}" style="${thumbBg(x.g)}"></div>${x.g[1]>1?`<span class="nfot">${x.g[1]} fotos</span>`:''}`:x.i?`<div class="ph" role="img" aria-label="${esc(x.n)}" style="background-image:url(${PACKS[x.i[0]]});background-size:1000% ${x.i[3]*100}%;background-position:${x.i[1]*100/9}% ${x.i[3]>1?x.i[2]*100/(x.i[3]-1):0}%"></div>`:(ICON[x.c]||ICON.acc)}</div>${x.b?`<p class="d">${esc(x.b)}</p>`:''}<h3>${esc(x.n)}</h3>${x.d?`<details class="det"><summary>Ver detalles</summary><p>${esc(x.d)}</p></details>`:''}${x.v?`<select class="search var" data-id="${esc(x.id)}" aria-label="Elegí el modelo" style="width:100%;margin-top:6px">${x.v.map((v,k)=>`<option value="${k}">${esc(v[0])} · ${money(v[1])}</option>`).join('')}</select>`:''}<div class="row"><span class="price">${money(x.v?x.v[0][1]:x.p)}${x.o?`<span class="old">${money(x.o)}</span>`:''}<span class="ars">${ars(x.v?x.v[0][1]:x.p)}</span></span><button class="add" data-id="${esc(x.v?x.id+'::0':x.id)}">Agregar</button></div></article>`).join(''):`<p class="empty">${cat==='ofe'&&!words?'Las ofertas del día se publican cada mañana. Mientras tanto, mirá las categorías.':'No encontramos productos con esa búsqueda.'}</p>`;
   $('#more').style.display=list.length>shown?'':'none';
 }
 function msg(){
@@ -515,12 +517,12 @@ if(ITEMS[XMAS.id]){$('#xmars').textContent=ars(XMAS.p)+' en pesos';$('#xmadd').a
 chips();grid();drawCart();
 }
 </script>
-<div class="gal" id="gal" role="dialog" aria-modal="true" aria-label="Fotos del producto"><div class="box"><p class="tit" id="galt"></p><button class="x" id="galx" aria-label="Cerrar">×</button><div class="big" id="galb" role="img"></div><button class="nav prev" id="galp" aria-label="Foto anterior">‹</button><button class="nav next" id="galn" aria-label="Foto siguiente">›</button><div class="ths" id="galths"></div></div></div>
+<div class="gal" id="gal" role="dialog" aria-modal="true" aria-label="Fotos del producto"><div class="box"><p class="tit" id="galt"></p><button class="x" id="galx" aria-label="Cerrar">×</button><div class="big" id="galb" role="img"></div><button class="nav prev" id="galp" aria-label="Foto anterior">‹</button><button class="nav next" id="galn" aria-label="Foto siguiente">›</button><div class="ths" id="galths"></div><p class="gd" id="gald"></p></div></div>
 <script>
 (()=>{const g=document.getElementById('gal'),b=document.getElementById('galb'),th=document.getElementById('galths');let base='',n=1,i=0;
 const pos=j=>(n>1?j*100/(n-1):0)+'% 0';const bg=()=>`background-image:url(fotos/g/${base}.webp);background-size:${n*100}% 100%`;
 const show=k=>{i=(k+n)%n;b.style.cssText=bg()+';background-position:'+pos(i);th.querySelectorAll('span').forEach((t,j)=>t.classList.toggle('on',j===i));document.getElementById('galp').style.display=document.getElementById('galn').style.display=n>1?'':'none'};
-document.getElementById('grid').addEventListener('click',e=>{const im=e.target.closest('.hd');if(!im)return;base=im.dataset.g;n=+im.dataset.k;document.getElementById('galt').textContent=im.dataset.n;th.innerHTML=n>1?Array.from({length:n},(_,j)=>`<span data-j="${j}" style="${bg()};background-position:${pos(j)}" aria-label="Foto ${j+1}"></span>`).join(''):'';show(0);g.classList.add('on')});
+document.getElementById('grid').addEventListener('click',e=>{const im=e.target.closest('.hd');if(!im)return;base=im.dataset.g;n=+im.dataset.k;document.getElementById('galt').textContent=im.dataset.n;document.getElementById('gald').textContent=im.dataset.d||'';th.innerHTML=n>1?Array.from({length:n},(_,j)=>`<span data-j="${j}" style="${bg()};background-position:${pos(j)}" aria-label="Foto ${j+1}"></span>`).join(''):'';show(0);g.classList.add('on')});
 th.addEventListener('click',e=>{const t=e.target.closest('span');if(t)show(+t.dataset.j)});
 document.getElementById('galp').onclick=()=>show(i-1);document.getElementById('galn').onclick=()=>show(i+1);
 const close=()=>g.classList.remove('on');document.getElementById('galx').onclick=close;g.addEventListener('click',e=>{if(e.target===g)close()});
