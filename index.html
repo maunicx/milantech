@@ -365,7 +365,7 @@ const CATS=[['ofe','Ofertas'],['cel','Celulares'],['lap','Notebooks'],['tab','Ta
 const MARGEN=0; // porcentaje que se suma al precio de lista
 const fix=v=>{v=v*(1+MARGEN/100);return v>=20?Math.ceil(v):Math.round(v*100)/100};
 // Ganancia por categoría (pedido de Nik, 08/12): celulares según precio de lista
-const GAN={cel:v=>v>1500?80:v>1000?60:v>600?50:v>400?40:v>250?30:25,lap:v=>v>1000?100:60,tab:v=>v>500?60:40,rel:v=>v>500?50:v>250?40:v>200?20:v>80?10:8};
+const GAN={cel:v=>v>1500?80:v>1000?60:v>600?50:v>400?40:v>250?30:25,lap:v=>v>1000?100:60,tab:v=>v>500?60:50 /* Nik 13/12: tablets mínimo +50 */,rel:v=>v>500?50:v>250?40:v>200?20:v>80?10:8};
 // JBL: reglas por modelo (pedido de Nik, 08/12)
 const JBL=[[/partybox ultimate/i,250],[/sound ?bar 800/i,80],[/partybox 720/i,150],[/boombox 4|partybox 320/i,60],
  [/boombox 3|partybox on the go|partybox encore \(|sound ?bar 500/i,50],[/partybox encore 2/i,45],[/xtreme 5|cinema/i,30],
